@@ -49,6 +49,10 @@
         "title": "Magit Status"
       },
       {
+        "command": "magit.switch-repository",
+        "title": "Magit Switch Repository"
+      },
+      {
         "command": "magit.dispatch",
         "title": "Magit Dispatch"
       },
@@ -543,6 +547,10 @@
       }
     ],
     "keybindings": [
+      {
+        "command": "magit.switch-repository",
+        "key": "alt+x shift+g"
+      },
       {
         "command": "magit.status",
         "key": "alt+x g"

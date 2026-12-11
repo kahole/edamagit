@@ -24,11 +24,22 @@ const maxCommitsAheadBehind = 50;
 
 export async function magitRefresh() { }
 
+export async function magitSwitchRepository(): Promise<any> {
+  const repository = await MagitUtils.discoverRepo(undefined, true);
+  if (repository) {
+    return showMagitStatus(await internalMagitStatus(repository));
+  }
+}
+
 export async function magitStatus(): Promise<any> {
+  return showMagitStatus();
+}
+
+async function showMagitStatus(selectedRepository?: MagitRepository): Promise<any> {
 
   const editor = window.activeTextEditor;
 
-  let repository = MagitUtils.getCurrentMagitRepoNO_STATUS(editor?.document.uri);
+  let repository = selectedRepository ?? MagitUtils.getCurrentMagitRepoNO_STATUS(editor?.document.uri);
 
   // TODO: NB: There is special handling of repo and view here for reasons:
   //        1. The speed cheat in MagitUtils->getCurrentMagitRepo
@@ -42,7 +53,7 @@ export async function magitStatus(): Promise<any> {
     let view = views.get(uri.toString());
     if (view) {
       await MagitUtils.magitStatusAndUpdate(repository);
-      if (editor?.document.uri.path === MagitStatusView.UriPath) {
+      if (editor?.document.uri.toString() === uri.toString()) {
         return;
       }
       return workspace.openTextDocument(view.uri).then(doc => window.showTextDocument(doc, { viewColumn: ViewUtils.showDocumentColumn(doc), preview: false }));
