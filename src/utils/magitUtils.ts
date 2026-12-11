@@ -88,20 +88,20 @@ export default class MagitUtils {
     }
   }
 
-  public static async discoverRepo(uri?: Uri): Promise<Repository | undefined> {
+  public static async discoverRepo(uri?: Uri, forcePick = false): Promise<Repository | undefined> {
 
     let repository;
 
-    if (gitApi.repositories.length === 1) {
+    if (!forcePick && gitApi.repositories.length === 1) {
       repository = gitApi.repositories[0];
     }
     else if (gitApi.repositories.length) {
 
-      if (uri) {
+      if (!forcePick && uri) {
         repository = this.discoverRepoThatContainsFile(uri);
       }
 
-      if (!repository && vscode.workspace.workspaceFolders?.length === 1) {
+      if (!forcePick && !repository && vscode.workspace.workspaceFolders?.length === 1) {
         repository = this.discoverRepoThatContainsFile(vscode.workspace.workspaceFolders[0].uri);
       }
 

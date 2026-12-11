@@ -42,6 +42,7 @@
 | VSCode Command                   | Default shortcut |
 |----------------------------------|------------------|
 | Magit Status                     | `alt+x g`        |
+| Magit Switch Repository | `alt+x shift+g` |
 | Magit File Popup                 | `alt+x alt+g`    |
 | Magit Dispatch                   | `alt+x ctrl+g`   |
 | Magit Help (when in status view) | `?`              |

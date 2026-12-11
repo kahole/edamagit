@@ -4,7 +4,7 @@ import { GitExtension, API } from './typings/git';
 import { pushing } from './commands/pushingCommands';
 import { branching, showRefs } from './commands/branchingCommands';
 import { magitDispatch, magitHelp } from './commands/helpCommands';
-import { magitStatus, magitRefresh } from './commands/statusCommands';
+import { magitStatus, magitSwitchRepository, magitRefresh } from './commands/statusCommands';
 import { magitVisitAtPoint } from './commands/visitAtPointCommands';
 import { MagitRepository } from './models/magitRepository';
 import { magitCommit, setCodePath } from './commands/commitCommands';
@@ -146,6 +146,7 @@ export function activate(context: ExtensionContext) {
 
   context.subscriptions.push(
     commands.registerCommand('magit.status', magitStatus),
+    commands.registerCommand('magit.switch-repository', magitSwitchRepository),
     commands.registerTextEditorCommand('magit.help', CommandPrimer.primeRepo(magitHelp, false)),
     commands.registerTextEditorCommand('magit.dispatch', CommandPrimer.primeRepo(magitDispatch, false)),
 
