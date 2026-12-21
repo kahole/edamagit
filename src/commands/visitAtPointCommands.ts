@@ -1,4 +1,4 @@
-import { window, workspace, TextEditorRevealType, Range, Position, Selection, commands } from 'vscode';
+import { window, workspace, TextDocument, TextDocumentShowOptions, TextEditor, TextEditorRevealType, Range, Position, Selection, commands, Uri, ViewColumn } from 'vscode';
 import { MagitRepository } from '../models/magitRepository';
 import { CommitItemView } from '../views/commits/commitSectionView';
 import { DocumentView } from '../views/general/documentView';
@@ -45,7 +45,7 @@ export async function magitVisitAtPoint(repository: MagitRepository, currentView
       if (change.relativePath?.endsWith(sep)) {
         return commands.executeCommand('revealInExplorer', change.uri);
       } else {
-        return workspace.openTextDocument(change.uri).then(doc => window.showTextDocument(doc, { viewColumn: ViewUtils.showDocumentColumn(), preview: false }));
+        return openChangedFile(change.uri);
       }
     }
   }
@@ -91,6 +91,32 @@ export async function magitVisitAtPoint(repository: MagitRepository, currentView
     return processView(repository);
   } else {
     window.setStatusBarMessage('There is no thing at point that could be visited', Constants.StatusMessageDisplayTimeout);
+  }
+}
+
+export interface OpenChangedFileDeps {
+  openTextDocument: (uri: Uri) => Thenable<TextDocument>;
+  showTextDocument: (doc: TextDocument, options?: TextDocumentShowOptions) => Thenable<TextEditor>;
+  executeCommand: (command: string, ...rest: unknown[]) => Thenable<unknown>;
+  showDocumentColumn: () => ViewColumn;
+}
+
+const defaultOpenChangedFileDeps: OpenChangedFileDeps = {
+  openTextDocument: uri => workspace.openTextDocument(uri),
+  showTextDocument: (doc, options) => window.showTextDocument(doc, options),
+  executeCommand: (command, ...rest) => commands.executeCommand(command, ...rest),
+  showDocumentColumn: () => ViewUtils.showDocumentColumn()
+};
+
+// Text files open in a text editor. Binary files (images, PDFs, ...) make openTextDocument
+// reject, so fall back to vscode.open, which uses the default editor for the file (e.g. the image preview).
+export async function openChangedFile(uri: Uri, deps: OpenChangedFileDeps = defaultOpenChangedFileDeps) {
+  const showOptions = { viewColumn: deps.showDocumentColumn(), preview: false };
+  try {
+    const doc = await deps.openTextDocument(uri);
+    return await deps.showTextDocument(doc, showOptions);
+  } catch {
+    return deps.executeCommand('vscode.open', uri, showOptions);
   }
 }
 
